@@ -1,0 +1,50 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: bookstore_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+      - db
+    networks:
+      - bookstore_net
+
+  php:
+    build:
+      context: ./docker/php
+      dockerfile: Dockerfile
+    image: bookstore-php56:latest
+    container_name: bookstore_php
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - db
+    networks:
+      - bookstore_net
+
+  db:
+    image: mysql:8.0
+    container_name: bookstore_mysql8
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: bookstore_db
+      MYSQL_USER: bookstore_user
+      MYSQL_PASSWORD: bookstore_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql8_data:/var/lib/mysql
+      - ./database.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - bookstore_net
+
+networks:
+  bookstore_net:
+    driver: bridge
+
+volumes:
+  mysql8_data:
