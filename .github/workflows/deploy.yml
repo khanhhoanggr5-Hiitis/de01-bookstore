@@ -1,4 +1,4 @@
-name: Deploy bookstore to hosting
+name: Deploy PHP Bookstore to Hosting
 
 on:
   push:
@@ -9,7 +9,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Deploy via FTP
